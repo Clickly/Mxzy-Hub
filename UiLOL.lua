@@ -28395,6 +28395,34 @@ d.Heartbeat
 	function a.B()
 		return function(aa, ab)
 			return {
+				Christmas = {
+					Name = "Christmas",
+
+					Accent = Color3.fromHex("#18181b"),
+					Dialog = Color3.fromHex("#1a1a1a"),
+					Outline = Color3.fromHex("#FFFFFF"),
+					Text = Color3.fromHex("#FFFFFF"),
+					Placeholder = Color3.fromHex("#a1a1a1"),
+					Background = Color3.fromHex("#101010"),
+					Button = Color3.fromHex("#52525b"),
+					Icon = Color3.fromHex("#a1a1aa"),
+					Toggle = Color3.fromHex("#33C759"),
+					Slider = Color3.fromHex("#0091FF"),
+					Checkbox = Color3.fromHex("#0091FF"),
+
+					PanelBackground = Color3.fromHex("#FFFFFF"),
+					PanelBackgroundTransparency = 0.95,
+
+					SliderIcon = Color3.fromHex("#908F95"),
+					Primary = Color3.fromHex("#0091FF"),
+
+					LabelBackground = Color3.fromHex("#000000"),
+					LabelBackgroundTransparency = 0.83,
+
+					ElementBackground = Color3.fromHex("#2A2A2C"),
+					ElementBackgroundTransparency = 0,
+				},
+
 				Dark = {
 					Name = "Dark",
 
@@ -36749,6 +36777,145 @@ au, av = ar:New(at)
 
 		return af
 	end
+	-- A lightweight snowfall overlay for the Christmas theme.
+	function a.Christmas()
+		return function(window, config, windUI, creator, runService)
+			local main = window.UIElements.Main
+			local content = main:FindFirstChild("Main")
+			if not content then
+				return
+			end
+
+			local guiService = game:GetService("GuiService")
+			local random = Random.new()
+			local flakes = {}
+			local connections = {}
+			local layer
+			local animation
+			local elapsed = 0
+			local destroyed = false
+
+			local function stop()
+				if animation then
+					animation:Disconnect()
+					animation = nil
+				end
+			end
+
+			local function cleanup()
+				if destroyed then
+					return
+				end
+				destroyed = true
+				stop()
+				for index = #connections, 1, -1 do
+					connections[index]:Disconnect()
+				end
+				table.clear(connections)
+				if layer then
+					layer:Destroy()
+					layer = nil
+				end
+			end
+
+			local function addFlake(index)
+				local detailed = index % 5 == 0
+				local size = detailed and random:NextInteger(11, 16) or random:NextInteger(3, 6)
+				local flake = Instance.new(detailed and "ImageLabel" or "Frame")
+				flake.Name = "Snowflake"
+				flake.BackgroundTransparency = 1
+				flake.BorderSizePixel = 0
+				flake.Active = false
+				flake.Interactable = false
+				flake.Selectable = false
+				flake.Size = UDim2.fromOffset(size, size)
+				flake.AnchorPoint = Vector2.new(0.5, 0.5)
+				flake.ZIndex = 10000
+
+				if detailed then
+					flake.Image = "rbxassetid://101235206534566"
+					flake.ImageColor3 = Color3.fromRGB(245, 251, 255)
+					flake.ImageTransparency = random:NextNumber(0.32, 0.58)
+				else
+					flake.BackgroundColor3 = Color3.fromRGB(245, 251, 255)
+					flake.BackgroundTransparency = random:NextNumber(0.35, 0.62)
+					local corner = Instance.new("UICorner")
+					corner.CornerRadius = UDim.new(1, 0)
+					corner.Parent = flake
+				end
+
+				local state = {
+					Object = flake,
+					X = random:NextNumber(0.04, 0.96),
+					Y = random:NextNumber(0, 1),
+					Speed = random:NextNumber(0.035, 0.09),
+					Drift = random:NextNumber(0.006, 0.023),
+					Phase = random:NextNumber(0, math.pi * 2),
+				}
+				flake.Position = UDim2.fromScale(state.X, state.Y)
+				flake.Parent = layer
+				table.insert(flakes, state)
+			end
+
+			local function animate(deltaTime)
+				elapsed = elapsed + math.min(deltaTime, 0.1)
+				for _, snow in ipairs(flakes) do
+					snow.Y = snow.Y + deltaTime * snow.Speed
+					if snow.Y > 1.03 then
+						snow.Y = -0.03
+						snow.X = random:NextNumber(0.04, 0.96)
+					end
+					snow.Object.Position = UDim2.fromScale(
+						snow.X + math.sin(elapsed * 0.7 + snow.Phase) * snow.Drift,
+						snow.Y
+					)
+				end
+			end
+
+			local function refresh()
+				if destroyed then
+					return
+				end
+				local active = creator.Theme and creator.Theme.Name == "Christmas"
+					and not window.Destroyed and not window.Closed
+					and main.Visible and content.Visible and windUI.ScreenGui.Enabled
+				if active and not layer then
+					layer = Instance.new("Frame")
+					layer.Name = "ChristmasSnow"
+					layer.Size = UDim2.new(1, 0, 1, 0)
+					layer.BackgroundTransparency = 1
+					layer.BorderSizePixel = 0
+					layer.Active = false
+					layer.Interactable = false
+					layer.Selectable = false
+					layer.ClipsDescendants = true
+					layer.ZIndex = 10000
+					layer.Parent = content
+					for index = 1, 30 do
+						addFlake(index)
+					end
+				end
+				if layer then
+					layer.Visible = active == true and not guiService.ReducedMotionEnabled
+				end
+				if active and not guiService.ReducedMotionEnabled then
+					if not animation then
+						animation = runService.Heartbeat:Connect(animate)
+					end
+				else
+					stop()
+				end
+			end
+
+			table.insert(connections, creator:OnThemeChange(refresh))
+			table.insert(connections, main:GetPropertyChangedSignal("Visible"):Connect(refresh))
+			table.insert(connections, content:GetPropertyChangedSignal("Visible"):Connect(refresh))
+			table.insert(connections, windUI.ScreenGui:GetPropertyChangedSignal("Enabled"):Connect(refresh))
+			table.insert(connections, guiService:GetPropertyChangedSignal("ReducedMotionEnabled"):Connect(refresh))
+			table.insert(connections, main.Destroying:Connect(cleanup))
+			refresh()
+		end
+	end
 	function a.ak()
 		local aa = (cloneref or clonereference or function(aa)
 			return aa
@@ -38985,7 +39152,7 @@ aa.Themes = a.load("B")(aa, as)
 
 as.Themes = aa.Themes
 
-aa:SetTheme("Dark")
+aa:SetTheme("Christmas")
 aa:SetLanguage(as.Language)
 
 function aa.CreateWindow(az, aA)
@@ -39013,8 +39180,9 @@ function aa.CreateWindow(az, aA)
 
 	local b = true
 
-	local d = aa.Themes[aA.Theme or "Dark"]
+	local d = aa.Themes[aA.Theme or aa.Theme.Name] or aa.Themes.Christmas
 
+	aa.Theme = d
 	as.SetTheme(d)
 
 	local f = gethwid or function()
@@ -39105,6 +39273,8 @@ function aa.CreateWindow(az, aA)
 	if aA.Acrylic then
 		au.init()
 	end
+
+	a.load("Christmas")(h, aA, aa, as, am)
 
 	return h
 end
