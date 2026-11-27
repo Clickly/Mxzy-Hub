@@ -36945,7 +36945,7 @@ au, av = ar:New(at)
 				Title = av.Title or "UI Library",
 				Author = av.Author,
 				Icon = av.Icon,
-				IconSize = av.IconSize or 33,
+				IconSize = av.IconSize or 44,
 				IconThemed = av.IconThemed,
 				IconRadius = av.IconRadius or 0,
 				Folder = av.Folder,
@@ -37925,10 +37925,11 @@ au, av = ar:New(at)
 			task.spawn(function()
 				if aw.Icon then
 					local A = ao("Frame", {
-						Size = UDim2.new(0, 22, 0, 22),
+						Size = UDim2.new(0, aw.IconSize, 0, aw.IconSize),
 						BackgroundTransparency = 1,
 						Parent = aw.UIElements.Main.Main.Topbar.Left,
 					})
+					aw.UIElements.IconContainer = A
 
 					v = an.Image(
 						aw.Icon,
@@ -38088,6 +38089,9 @@ au, av = ar:New(at)
 
 				if v then
 					v.Size = G
+				end
+				if aw.UIElements.IconContainer then
+					aw.UIElements.IconContainer.Size = G
 				end
 			end
 
