@@ -1,22 +1,6 @@
---[[
-    Cobalt
-    A runtime developer tool to monitor and intercept network traffic
-    coming from the roblox game engine.
-    
-    This script is NOT intended to be modified.
-    To view the source code, see the 'Src' folder on the official GitLab repository!
 
-    Authors: deivid, upio
-    GitLab: https://gitlab.com/upio/cobalt/
---]]
-
-
--- ++++++++ WAX BUNDLED DATA BELOW ++++++++ --
-
--- Will be used later for getting flattened globals
 local ImportGlobals
 
--- Holds direct closure data (defining this before the DOM tree for line debugging etc)
 local ClosureBindings = {
     function()local wax,script,require,CreateLookupTable=ImportGlobals(1)local ImportGlobals return (function(...)wax.shared.CobaltStartTime = tick()
 wax.shared.IS_ACTOR = false
@@ -4538,6 +4522,11 @@ end
 
 CodeGen.GetFullPath = InstanceSerializer.Serialize
 
+local CodeGenHeaderTemplate = [[
+]]
+
+local CodeGenHeaderRakNetTemplate = [[
+]]
 
 local function CountValues(Values)
 	if type(Values) ~= "table" then
